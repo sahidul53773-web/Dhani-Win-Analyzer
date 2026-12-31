@@ -1,0 +1,40 @@
+
+name: Build Dhani Win Analyzer APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '**.zip'
+      - '.github/workflows/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract Android Project
+        run: |
+          ZIP=$(find . -maxdepth 2 -name "*.zip" | head -1)
+          unzip "$ZIP" -d project
+
+      - name: Build APK
+        run: |
+          chmod +x $(find project -name gradlew | head -1)
+          cd $(dirname $(find "$GITHUB_WORKSPACE/project" -name gradlew | head -1))
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DhaniWinAnalyzer-APK
+          path: project/**/build/outputs/apk/debug/*.apk
