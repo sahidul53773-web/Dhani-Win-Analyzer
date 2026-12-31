@@ -37,4 +37,18 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DhaniWinAnalyzer-APK
-          path: project/**/build/outputs/apk/debug/*.apk
+          path: project/**/build/outputs/apk/debug/*.apkname: Build Dhani Win Analyzer APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '**.zip'
+      - '.github/workflows/**'
+
+build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
